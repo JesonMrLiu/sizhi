@@ -1,20 +1,23 @@
 # PageLens
 
-> AI 驱动的浏览器侧边栏助手 —— 页面摘要、翻译、笔记与飞书导出，一站搞定。
+> AI 驱动的浏览器侧边栏助手 —— 页面摘要、翻译、笔记、飞书导出与 Notion 同步，一站搞定。
 
 **当前版本：v1.1.0**
 
-PageLens 是一款基于 Manifest V3 的**浏览器扩展**，兼容 **Chrome 与 Edge**，以**侧边栏面板**的形式运行，能够自动提取当前网页内容并注入 AI 对话上下文，帮助你快速理解、翻译和记录网页信息。
+PageLens 是一款基于 Manifest V3 的**浏览器扩展**，兼容 **Chrome 与 Edge**，以**侧边栏面板**的形式运行，能够自动提取当前网页内容并注入 AI 对话上下文，帮助你快速理解、翻译和记录网页信息；笔记可一键导出到飞书或同步至 Notion，也支持读取 Notion 页面作为对话上下文。
 
 ## 功能特性
 
 - **AI 对话** — 基于当前页面内容与 AI 模型自由对话，提问、总结、解释皆可
+- **图片附件** — 支持在对话中附加图片（多模态识别），图片经会话级存储临时中转，不撑大消息负载
 - **思考推理** — 提供直接回答 / 一般思考 / 深度思考三种模式，支持 1-5 轮可配置深度思考，实时展示思考过程，支持中途取消
 - **一键快捷操作** — 页面摘要（含 Mermaid 流程图生成）、中英互译
 - **流式响应** — 实时 SSE 流式输出，支持中途取消
-- **智能内容提取** — 可读性启发式算法，自动定位页面正文（article → 语义标签 → 评分启发 → body），截断上限 15,000 字符
-- **笔记系统** — 将 AI 回复保存为笔记，按来源分类浏览，支持 Markdown 渲染、复制、删除
+- **智能内容提取** — 可读性启发式算法，自动定位页面正文（article → 语义标签 → 评分启发 → body），并结构化提取页面评论作为补充上下文
+- **长内容智能降级** — 当对话上下文超长时，自动对正文与评论分别分块摘要后重试（每会话一次），过程可见分块进度，绝不丢失 metadata
+- **笔记系统** — 将 AI 回复保存为笔记，按来源分类浏览，支持 Markdown 渲染、复制、删除；笔记同时记录飞书文档与 Notion 页面的回链
 - **飞书导出** — 笔记一键导出为飞书文档，支持标题、段落（含行内格式）、有序/无序列表、引用、代码块、分割线、GFM 表格、Mermaid 图表（自动渲染为图片上传）等格式
+- **Notion 同步** — 笔记可同步到 Notion 页面（首次创建子页面、重复同步覆盖更新），并可在对话中选取 Notion 页面作为上下文；支持标题、段落（含行内格式）、列表、引用、代码块、分割线等格式
 - **Markdown + Mermaid** — AI 回复以 GFM Markdown 渲染，`mermaid` / `flowchart` / `graph` 代码块自动绘制为 SVG 图表
 - **多模型配置** — 支持任意 OpenAI 兼容 API（自定义 Base URL、API Key、模型 ID），可设置默认模型，内置连接测试；预置 7 个主流提供商快捷配置（DeepseekAI、OpenAI、智谱 GLM、月之暗面 Kimi、通义千问、SiliconFlow、Ollama 本地）
 - **会话管理** — 对话历史持久化，支持新建和切换会话
@@ -34,6 +37,7 @@ PageLens 是一款基于 Manifest V3 的**浏览器扩展**，兼容 **Chrome �
 | 图标 | Lucide React |
 | Markdown | react-markdown + remark-gfm |
 | 图表 | Mermaid 11 |
+| 代码高亮 | react-syntax-highlighter |
 | 数据存储 | chrome.storage.local |
 | 扩展 API | Chrome Side Panel、Tabs、Scripting、Storage、Runtime Messaging |
 
@@ -100,24 +104,25 @@ page-lens/
     │   ├── message-router.ts     #   消息分发中心
     │   ├── ai-client.ts          #   OpenAI 兼容流式对话客户端（含思考推理）
     │   ├── page-extractor.ts     #   内容提取编排（内容脚本 → 注入回退）
-    │   └── feishu-client.ts      #   飞书 API 客户端（认证、文档创建、格式转换）
+    │   ├── feishu-client.ts      #   飞书 API 客户端（认证、文档创建、格式转换）
+    │   └── notion-client.ts      #   Notion API 客户端（页面同步、读取为上下文）
     ├── db/                       # 数据层：chrome.storage.local 封装
     │   ├── database.ts           #   存储引擎（初始化、保存、自增 ID）
-    │   └── repositories/         #   各实体 Repository（模型配置、飞书配置、会话、笔记）
+    │   └── repositories/         #   各实体 Repository（模型配置、飞书配置、Notion 配置、会话、笔记）
     ├── sidepanel/                # 侧边栏 UI
     │   ├── index.tsx             #   React 根组件
     │   ├── App.tsx               #   路由与布局
     │   ├── stores/               #   Zustand 状态管理（对话、全局设置）
-    │   ├── hooks/                #   自定义 Hooks（数据库、对话、笔记、模型、页面内容、飞书）
+    │   ├── hooks/                #   自定义 Hooks（数据库、对话、笔记、模型、页面内容、飞书、Notion）
     │   ├── contexts/             #   React Context（多语言上下文）
     │   ├── i18n/                 #   国际化（中文 zh、英文 en）
-    │   ├── utils/                #   UI 工具（Mermaid 图表渲染）
+    │   ├── utils/                #   UI 工具（Mermaid 图表渲染、图片附件处理）
     │   ├── routes/               #   页面组件（ChatPage、NotesPage、SettingsPage）
     │   └── components/           #   UI 组件
     │       ├── shared/           #     通用组件（Header、Button、Toast、MarkdownRenderer、CodeBlock）
-    │       ├── chat/             #     对话组件（ChatInput、ChatMessage、QuickActions、ModelSelector、ThinkModeSelector、ThinkingProcessPanel）
+    │       ├── chat/             #     对话组件（ChatInput、ChatMessage、ChatMessageList、StreamingMessage、QuickActions、ModelSelector、ThinkModeSelector、ThinkingProcessPanel、NotionPicker）
     │       ├── notes/            #     笔记组件（NoteCard、NoteDetail）
-    │       └── settings/         #     设置组件（ModelConfigList、ModelConfigForm、FeishuConfigForm）
+    │       └── settings/         #     设置组件（ModelConfigList、ModelConfigForm、FeishuConfigForm、NotionConfigForm、GeneralTab）
     └── styles/
         └── globals.css           # Tailwind 层级、自定义组件类、动画
 ```
@@ -125,33 +130,34 @@ page-lens/
 ## 架构概览
 
 ```
-┌─────────────────┐     ┌──────────────────────┐     ┌─────────────────┐
-│   Side Panel    │◄───►│  Background Worker   │◄───►│  Content Script │
-│   (React UI)    │     │  (消息路由/AI/飞书)    │     │  (页面内容提取)   │
-└─────────────────┘     └──────────────────────┘     └─────────────────┘
+┌─────────────────┐     ┌──────────────────────────┐     ┌─────────────────┐
+│   Side Panel    │◄───►│    Background Worker     │◄───►│  Content Script │
+│   (React UI)    │     │ (消息路由/AI/飞书/Notion) │     │  (页面内容提取)  │
+└─────────────────┘     └──────────────────────────┘     └─────────────────┘
         │                        │
-        │                  ┌─────┴─────┐
-        │                  │           │
-   chrome.storage      AI API    飞书 Open API
-    (数据持久化)      (流式对话)   (文档导出)
+        │                  ┌─────┼─────┐
+        │                  │     │     │
+   chrome.storage      AI API  飞书  Notion API
+    (数据持久化)      (流式对话)(导出)(同步/读取)
 ```
 
 - **Side Panel**：React 应用，负责所有用户交互，通过 Chrome Runtime Messaging 与后台通信
-- **Background Worker**：Service Worker，承担消息路由、AI 流式请求、页面提取编排、飞书 API 调用
+- **Background Worker**：Service Worker，承担消息路由、AI 流式请求、页面提取编排、飞书与 Notion API 调用
 - **Content Script**：注入到网页中，使用启发式算法提取页面正文
 - **数据持久化**：所有数据存储在 `chrome.storage.local`，以 JSON 格式管理
 
 ## 使用说明
 
 1. 构建并加载扩展后，点击浏览器工具栏中的 PageLens 图标打开侧边栏
-2. 在 **设置** 页面完成初始配置（设置页分为三个 Tab）：
+2. 在 **设置** 页面完成初始配置（设置页分为四个 Tab）：
    - **AI 模型**：填写 Base URL、API Key、模型名称，可选用预置提供商；可设默认模型并测试连接
    - **飞书**：配置飞书应用以启用笔记导出（详见下方「飞书导出配置」）
+   - **Notion**：配置 Notion Integration 以启用笔记同步与页面读取（详见下方「Notion 配置」）
    - **通用**：切换界面语言（中/英）、主题（浅色/深色/跟随系统）、思考推理轮数
 3. 打开任意网页，侧边栏会自动提取页面内容
-4. 通过输入框与 AI 对话，或使用快捷按钮进行摘要/翻译；可切换思考模式获得更深入的回答
+4. 通过输入框与 AI 对话，或使用快捷按钮进行摘要/翻译；可切换思考模式获得更深入的回答；还可在输入区附加图片，或通过 Notion 选择器选取 Notion 页面作为本次对话的补充上下文
 5. 点击消息上的保存按钮将 AI 回复存为笔记
-6. 在笔记页面可浏览、筛选、复制笔记，也可导出到飞书（需先在「设置 → 飞书」完成配置）
+6. 在笔记页面可浏览、筛选、复制笔记，也可导出到飞书（需先在「设置 → 飞书」完成配置）或同步到 Notion（需先在「设置 → Notion」完成配置），并在笔记详情中查看 / 打开对应的云文档回链
 
 ## 飞书导出配置
 
@@ -210,6 +216,55 @@ page-lens/
 - **错误码 91204（权限 scope 未生效）**：前往「权限管理」开通 `drive:drive` 与 `drive:drive.metadata:readonly`，并**发布新版本**。
 - **错误码 91204（应用未授权访问文件夹）**：云空间权限已开通，但应用未被添加为该文件夹的协作者。请在目标文件夹「共享」中把应用机器人添加为协作者。
 - **tenant_access_token** 由应用凭证自动获取并缓存（过期前自动刷新），无需手动配置或填写。
+
+## Notion 配置
+
+将笔记同步到 Notion 或读取 Notion 页面作为对话上下文前，需先在 Notion 创建一个 Internal Integration 并把它的 Token 填入 PageLens。与飞书不同，Notion 采用「Integration 连接到页面」的授权模型 —— 必须把 Integration 显式连接到目标页面，否则会得到 403。
+
+### 1. 创建 Notion Integration
+
+1. 访问 [Notion Integrations](https://www.notion.so/profile/integrations)，登录后点击「New integration」
+2. 填写名称（如 `PageLens`），选择关联的 workspace，类型选 **Internal Integration**
+3. 创建后进入详情页，复制 **Internal Integration Secret**（形如 `secret_xxxxxxxxxxxxxxxx`）
+
+> 这是唯一的鉴权凭证，PageLens 不走 OAuth，无需配置回调地址。
+
+### 2. 连接 Integration 到目标页面（必做）
+
+Notion 的 Integration 默认无法访问任何页面，必须逐页授权：
+
+1. 打开希望作为同步落点（或读取来源）的父页面
+2. 点击页面右上角「···」→「Connect to」→ 搜索并选中刚创建的 Integration（如 `PageLens`）
+3. 该页面的子页面会自动继承授权
+
+> ⚠️ 不做这步，同步或读取时会返回 **403 权限不足**。
+
+### 3. 获取父页面 ID
+
+从父页面的浏览器地址栏复制 URL 末段的 32 位十六进制 ID。例如地址为 `https://www.notion.so/Your-Workspace/PageLens-Notes-<32位ID>`，取末尾那一段 32 位 ID 即可。
+
+该页面将作为同步笔记的落点：首次同步在其下创建子页面，重复同步则覆盖更新原页面（不会重复创建）。
+
+### 4. 在 PageLens 中填写配置
+
+1. 点击浏览器工具栏 PageLens 图标 → 打开侧边栏 → 顶部「设置」
+2. 切换到「Notion」Tab
+3. 依次填入：**Integration Token**（必填）、**父页面 ID**（推荐填写，用于测试访问与作为同步落点）
+4. 点击「测试连接」：
+   - 先验证 Token 有效性（必须是 Bot 类型），再验证父页面可访问
+   - 父页面 ID 留空时仅校验 Token
+5. 点击「保存」
+
+配置完成后，在笔记详情页点击「同步到 Notion」即可生成 / 更新 Notion 页面，并可在笔记中查看 / 打开对应的 Notion 页面链接；在对话输入区也可通过 Notion 选择器选取 Notion 页面，将其内容作为本次对话的上下文。
+
+### 常见问题
+
+- **仅支持 `api.notion.com`**（国际版 Notion），暂不涉及企业级额外配置。
+- **401 认证失败**：Integration Token 错误或已过期，检查是否完整复制 `secret_` 开头的串。
+- **403 权限不足**：Integration 未连接到目标页面。回到页面「···」→「Connect to」添加该 Integration。
+- **404 资源不存在**：父页面 ID 错误，或该页面未连接 Integration。
+- **429 限频**：Notion 速率限制，请稍后重试。
+- **读取超长截断**：读取 Notion 页面注入对话上下文时，超过 20 万字符的内容会自动截断。
 
 ## License
 

@@ -4,7 +4,7 @@ export default defineManifest({
   manifest_version: 3,
   name: 'PageLens',
   description: 'AI-powered page insights, summarization, translation, and note-taking with Feishu integration',
-  version: '1.0.0',
+  version: '1.1.0',
   permissions: [
     'sidePanel',
     'activeTab',
