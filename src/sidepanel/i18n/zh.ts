@@ -225,6 +225,17 @@ const zh: Record<string, string> = {
   'settings.quickPromptTranslateZh': '英→中',
   'settings.quickPromptTranslateEn': '中→英',
   'settings.resetToDefault': '恢复默认',
+  'settings.pageInteractionTitle': '页内快捷交互',
+  'settings.pageInteractionDesc': '在网页中直接使用 PageLens，无需打开侧边栏。',
+  'settings.floatingBall': '页内悬浮球',
+  'settings.floatingBallDesc': '网页右侧显示快捷入口，支持整页总结/翻译。',
+  'settings.selectionToolbar': '划词快捷操作',
+  'settings.selectionToolbarDesc': '选中网页文字后浮现「总结 / 翻译」按钮，结果在页内浮窗展示。',
+  'settings.floatingModel': '浮窗默认模型',
+  'settings.floatingModelDesc': '页内浮窗（划词总结/翻译）使用的模型；「跟随侧边栏」将使用侧边栏最近选中的模型。',
+  'settings.floatingModelFollow': '跟随侧边栏',
+  'settings.toggleOn': '开启',
+  'settings.toggleOff': '关闭',
 
   // === formatDate ===
   'date.justNow': '刚刚',

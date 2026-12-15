@@ -1,4 +1,5 @@
-import { MSG_TYPES, CHUNK_SIZE, CHUNK_OVERLAP, MAX_PAGE_CONTENT_ABSOLUTE } from '@/shared/constants';
+import { MSG_TYPES, CHUNK_SIZE, CHUNK_OVERLAP, MAX_PAGE_CONTENT_ABSOLUTE, STORAGE_KEYS } from '@/shared/constants';
+import type { BridgeModelConfig } from '@/shared/model-bridge';
 import type { ExtensionMessage } from '@/shared/messages';
 import type { ChatMessageInput, ContentPart } from '@/shared/types';
 import { testConnection, streamChatCompletion, streamThinkingRound, chatCompletion } from './ai-client';
@@ -94,6 +95,39 @@ export function setupMessageRouter(): void {
             .catch((err) => sendResponse({ error: err.message }));
           return true;
 
+        case MSG_TYPES.OPEN_SIDEPANEL_ACTION:
+          handleOpenSidePanelAction(message, sender)
+            .then(sendResponse)
+            .catch((err) => sendResponse({ error: err.message }));
+          return true;
+
+        case MSG_TYPES.SIDEPANEL_HEARTBEAT: {
+          // 心跳来自侧边栏（sender.tab 即打开面板的 tab）
+          const beatTabId = sender.tab?.id;
+          if (beatTabId != null) sidePanelBeats.set(beatTabId, Date.now());
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        case MSG_TYPES.SIDEPANEL_CLOSED: {
+          const closedTabId = sender.tab?.id;
+          if (closedTabId != null) {
+            sidePanelBeats.delete(closedTabId);
+            // 立即恢复该页面的悬浮球
+            chrome.tabs.sendMessage(closedTabId, { type: MSG_TYPES.SIDEPANEL_VISIBILITY, visible: true }).catch(() => {});
+          }
+          sendResponse({ ok: true });
+          return false;
+        }
+
+        case MSG_TYPES.IS_SIDEPANEL_ALIVE: {
+          const askTabId = sender.tab?.id;
+          const lastBeat = askTabId != null ? sidePanelBeats.get(askTabId) : undefined;
+          const alive = lastBeat != null && Date.now() - lastBeat < SIDE_PANEL_ALIVE_MS;
+          sendResponse({ type: MSG_TYPES.IS_SIDEPANEL_ALIVE, alive });
+          return false;
+        }
+
         default:
           console.warn('[PageLens] Unknown message type:', msg.type);
           break;
@@ -134,7 +168,82 @@ async function handleExtractPage(
 // Track active stream abort controllers per conversation
 const activeStreams = new Map<number, AbortController>();
 
+// ===================== 侧边栏存活检测 =====================
+// Chrome 没有侧边栏开关事件 API：侧边栏存活时定时发心跳，关闭后心跳过期即判定关闭
+const sidePanelBeats = new Map<number, number>();
+/** 心跳有效窗口：心跳间隔 2s 的 3 倍容错 */
+const SIDE_PANEL_ALIVE_MS = 6000;
+
+/**
+ * 打开侧边栏并让侧边栏自动执行动作（供悬浮球消息与右键菜单复用）。
+ * sidePanel.open 依赖用户手势（Chrome 127+ 支持手势经扩展消息传播）。
+ */
+export async function openSidePanelAndNotify(
+  tabId: number | undefined,
+  payload: { action: string; text?: string; sourceUrl?: string; sourceTitle?: string },
+  options: { openPanel?: boolean } = {},
+): Promise<{ opened: boolean; delivered: boolean }> {
+  let opened = true;
+  if (options.openPanel !== false && tabId) {
+    try {
+      await chrome.sidePanel.open({ tabId });
+    } catch {
+      opened = false;
+    }
+  }
+
+  // 通知侧边栏执行动作；sidepanel 首次挂载前收不到消息，带重试
+  const notifySidePanel = async (attempt: number): Promise<boolean> => {
+    try {
+      await chrome.runtime.sendMessage({
+        type: MSG_TYPES.SIDEPANEL_RUN_ACTION,
+        action: payload.action,
+        text: payload.text,
+        sourceUrl: payload.sourceUrl,
+        sourceTitle: payload.sourceTitle,
+      });
+      return true;
+    } catch {
+      if (attempt >= 5) return false;
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      return notifySidePanel(attempt + 1);
+    }
+  };
+
+  const delivered = await notifySidePanel(0);
+  return { opened, delivered };
+}
+
+/** 打开侧边栏并让侧边栏自动执行动作（整页总结/翻译、跳设置、浮窗内容送入追问） */
+async function handleOpenSidePanelAction(
+  message: any,
+  sender: chrome.runtime.MessageSender,
+): Promise<unknown> {
+  const { action, text } = message;
+  const tabId = sender.tab?.id;
+
+  const result = await openSidePanelAndNotify(tabId, {
+    action,
+    text,
+    sourceUrl: sender.tab?.url,
+    sourceTitle: sender.tab?.title,
+  });
+
+  if (!result.opened) {
+    // 旧版 Chrome 手势无法经消息传播等场景
+    return { type: MSG_TYPES.OPEN_SIDEPANEL_ACTION, success: false, error: 'side panel open denied' };
+  }
+  // 侧边栏已打开：立即通知该页面的悬浮球隐藏（心跳轮询会在几秒内跟进维持状态）
+  if (tabId != null) {
+    chrome.tabs.sendMessage(tabId, { type: MSG_TYPES.SIDEPANEL_VISIBILITY, visible: false }).catch(() => {});
+  }
+  return { type: MSG_TYPES.OPEN_SIDEPANEL_ACTION, success: true, delivered: result.delivered };
+}
+
 async function handleChatRequest(message: any, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  // MV3 关键：sender 对象在首个 await 之后可能被回收，必须在同步部分最先提取 tab id，
+  // 否则流式回推时 tabs.sendMessage(undefined) 会同步抛异常，导致浮窗/侧边栏收不到任何流式内容
+  const senderTabId = sender.tab?.id;
   const { conversationId, modelConfigId, messages, thinkMode, thinkRounds, attachmentStorageKey } = message;
 
   // 从 storage.session 还原图片 dataUrl（占位 id → 真实 base64），取完即删
@@ -168,13 +277,32 @@ async function handleChatRequest(message: any, sender: chrome.runtime.MessageSen
   // Since service worker can't use sql.js directly, we fetch model config from side panel
   // Instead, we'll receive model config details in the message or look them up
   // For now, get from a simplified storage approach
+  const lookupModel = async (id: number | string) => {
+    try {
+      const result = await chrome.storage.local.get('ai_summary_model_' + id);
+      return (result['ai_summary_model_' + id] as typeof modelConfig) ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  /** 从桥接数组（sidepanel 同步的 ai_summary_models）按 id 找启用中的模型 */
+  const lookupBridgeModel = async (id: number | string) => {
+    try {
+      const result = await chrome.storage.local.get(STORAGE_KEYS.MODELS_BRIDGE);
+      const models = (result[STORAGE_KEYS.MODELS_BRIDGE] as BridgeModelConfig[]) || [];
+      return models.find((m) => m.id === Number(id) && m.isActive) ?? null;
+    } catch {
+      return null;
+    }
+  };
+
   let modelConfig: { baseUrl: string; apiKey: string; model: string; maxTokens: number; temperature: number; fullUrl?: boolean } | null = null;
 
   try {
     // Get model config from chrome.storage (side panel saves it there)
-    const storageResult = await chrome.storage.local.get('ai_summary_model_' + modelConfigId);
-    if (storageResult['ai_summary_model_' + modelConfigId]) {
-      modelConfig = storageResult['ai_summary_model_' + modelConfigId];
+    if (modelConfigId) {
+      modelConfig = (await lookupModel(modelConfigId)) ?? (await lookupBridgeModel(modelConfigId));
     }
   } catch {
     // Ignore
@@ -183,6 +311,45 @@ async function handleChatRequest(message: any, sender: chrome.runtime.MessageSen
   // Fallback: side panel should send model config directly
   if (!modelConfig && message.modelConfig) {
     modelConfig = message.modelConfig;
+  }
+
+  // 兜底一：页内浮窗等不携带 modelConfigId 的请求 → 最近使用的模型（侧边栏每次选择时写入）
+  if (!modelConfig) {
+    try {
+      const { [STORAGE_KEYS.LAST_MODEL_ID]: lastModelId } = await chrome.storage.local.get(STORAGE_KEYS.LAST_MODEL_ID);
+      if (lastModelId) {
+        modelConfig = (await lookupBridgeModel(lastModelId)) ?? (await lookupModel(lastModelId));
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  // 兜底二：桥接数组中的默认模型（或第一个启用中的模型）
+  if (!modelConfig) {
+    try {
+      const result = await chrome.storage.local.get(STORAGE_KEYS.MODELS_BRIDGE);
+      const models = (result[STORAGE_KEYS.MODELS_BRIDGE] as BridgeModelConfig[]) || [];
+      modelConfig =
+        models.find((m) => m.isDefault && m.isActive) ??
+        models.find((m) => m.isActive) ??
+        null;
+    } catch {
+      // Ignore
+    }
+  }
+
+  // 兜底三：历史单 key 形式（遗留兼容）
+  if (!modelConfig) {
+    try {
+      const all = (await chrome.storage.local.get(null)) as Record<string, any>;
+      const key = Object.keys(all).find((k) => k.startsWith('ai_summary_model_') && all[k]?.baseUrl && all[k]?.apiKey);
+      if (key) {
+        modelConfig = all[key];
+      }
+    } catch {
+      // Ignore
+    }
   }
 
   if (!modelConfig) {
@@ -198,11 +365,8 @@ async function handleChatRequest(message: any, sender: chrome.runtime.MessageSen
   const abortController = new AbortController();
   activeStreams.set(conversationId, abortController);
 
-  // Get sender tab for sending stream messages back
-  const senderTabId = sender.tab?.id;
-
   const sendToSender = (msg: any) => {
-    if (senderTabId) {
+    if (senderTabId != null) {
       chrome.tabs.sendMessage(senderTabId, msg).catch(() => {
         // Tab might not be ready, use runtime instead
         chrome.runtime.sendMessage(msg).catch(() => {});
@@ -271,6 +435,7 @@ function handleDirectChat({
       abortSignal: abortController.signal,
       onChunk: (content) => {
         fullContent += content;
+        console.log('[PageLens][sw] onChunk, len:', content.length, 'total:', fullContent.length);
         sendToSender({
           type: MSG_TYPES.CHAT_STREAM_CHUNK,
           conversationId,
@@ -278,6 +443,7 @@ function handleDirectChat({
         });
       },
       onEnd: () => {
+        console.log('[PageLens][sw] onEnd, total:', fullContent.length);
         activeStreams.delete(conversationId);
         sendToSender({
           type: MSG_TYPES.CHAT_STREAM_END,
@@ -287,6 +453,7 @@ function handleDirectChat({
         });
       },
       onError: async (error) => {
+        console.log('[PageLens][sw] onError:', error);
         // 上下文超长且未重试过 → 降级摘要后重试
         if (!hasRetried && isContextLengthError(error)) {
           hasRetried = true;

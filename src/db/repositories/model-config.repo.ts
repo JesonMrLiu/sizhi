@@ -1,5 +1,6 @@
 import { getDb, saveDatabase, getNextId } from '../database';
 import type { ModelConfig, CreateModelConfig, UpdateModelConfig } from '@/shared/types';
+import { syncModelsToStorage } from '@/shared/model-bridge';
 
 function now(): string {
   return new Date().toISOString().replace('T', ' ').replace(/\.\d+Z$/, '');
@@ -12,6 +13,11 @@ export const modelConfigRepo = {
 
   getById(id: number): ModelConfig | null {
     return getDb().modelConfigs.find(m => m.id === id) ?? null;
+  },
+
+  /** 把当前全部模型配置同步到 chrome.storage，供后台（Service Worker）选择模型 */
+  syncToStorage(): Promise<void> {
+    return syncModelsToStorage(getDb().modelConfigs);
   },
 
   async create(config: CreateModelConfig): Promise<ModelConfig> {
@@ -38,6 +44,7 @@ export const modelConfigRepo = {
 
     db.modelConfigs.push(item);
     await saveDatabase();
+    await this.syncToStorage();
     return item;
   },
 
@@ -63,6 +70,7 @@ export const modelConfigRepo = {
     item.updated_at = now();
 
     await saveDatabase();
+    await this.syncToStorage();
     return item;
   },
 
@@ -76,6 +84,7 @@ export const modelConfigRepo = {
     }
     db.modelConfigs.splice(idx, 1);
     await saveDatabase();
+    await this.syncToStorage();
     return true;
   },
 

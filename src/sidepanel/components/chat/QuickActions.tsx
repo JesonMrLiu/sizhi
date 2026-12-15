@@ -1,6 +1,7 @@
 import { Sparkles, Languages, Loader2 } from 'lucide-react';
 import { useState, useCallback } from 'react';
-import { DEFAULT_QUICK_PROMPTS, STORAGE_KEYS, type QuickActionKey } from '@/shared/constants';
+import type { QuickActionKey } from '@/shared/constants';
+import { getQuickPrompt } from '@/sidepanel/utils/quickPrompts';
 import { useToast } from '@/sidepanel/components/shared/Toast';
 import { useTranslation } from '@/sidepanel/contexts/LanguageContext';
 
@@ -18,13 +19,7 @@ export function QuickActions({ onAction, disabled }: QuickActionsProps) {
     setLoading(action);
     try {
       // 点击时实时读取，保证设置页保存后立即生效
-      const stored = await new Promise<Record<string, string>>((resolve) => {
-        chrome.storage.local.get([STORAGE_KEYS.QUICK_PROMPTS], (result) => {
-          resolve((result[STORAGE_KEYS.QUICK_PROMPTS] as Record<string, string>) || {});
-        });
-      });
-      // 缺失或被清空则回退到默认值
-      const prompt = stored[action]?.trim() || DEFAULT_QUICK_PROMPTS[action];
+      const prompt = await getQuickPrompt(action);
       onAction(prompt);
     } catch (err: any) {
       showToast('error', err.message || t('quickActions.actionFailed'));

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { Globe, Brain, Sparkles, RotateCcw } from 'lucide-react';
+import { Globe, Brain, Sparkles, RotateCcw, MousePointerClick } from 'lucide-react';
 import { STORAGE_KEYS, MAX_THINK_ROUNDS, DEFAULT_NORMAL_ROUNDS, DEFAULT_DEEP_ROUNDS, DEFAULT_QUICK_PROMPTS, type QuickActionKey } from '@/shared/constants';
 import { useSettingsStore } from '@/sidepanel/stores/settings-store';
+import { useModels } from '@/sidepanel/hooks/useModels';
 import { useTranslation } from '@/sidepanel/contexts/LanguageContext';
 import { Button } from '@/sidepanel/components/shared/Button';
 
@@ -11,12 +12,17 @@ export function GeneralTab() {
   const [quickPrompts, setQuickPrompts] = useState<Record<QuickActionKey, string>>({ ...DEFAULT_QUICK_PROMPTS });
   const [saved, setSaved] = useState(false);
   const { theme, setTheme, language, setLanguage } = useSettingsStore();
+  const { models } = useModels();
   const { t } = useTranslation();
+  // 页内快捷交互（即时生效）
+  const [ballEnabled, setBallEnabled] = useState('1');
+  const [selectionEnabled, setSelectionEnabled] = useState('1');
+  const [popupModelId, setPopupModelId] = useState(''); // '' = 跟随侧边栏
 
   // Load saved settings
   useEffect(() => {
     chrome.storage.local.get(
-      [STORAGE_KEYS.THINK_NORMAL_ROUNDS, STORAGE_KEYS.THINK_DEEP_ROUNDS, STORAGE_KEYS.QUICK_PROMPTS],
+      [STORAGE_KEYS.THINK_NORMAL_ROUNDS, STORAGE_KEYS.THINK_DEEP_ROUNDS, STORAGE_KEYS.QUICK_PROMPTS, STORAGE_KEYS.FLOATING_BALL_ENABLED, STORAGE_KEYS.SELECTION_TOOLBAR_ENABLED, STORAGE_KEYS.LAST_MODEL_ID],
       (result) => {
         if (result[STORAGE_KEYS.THINK_NORMAL_ROUNDS] !== undefined) {
           setNormalRounds(result[STORAGE_KEYS.THINK_NORMAL_ROUNDS]);
@@ -32,9 +38,38 @@ export function GeneralTab() {
             'translate-en': stored['translate-en'] ?? DEFAULT_QUICK_PROMPTS['translate-en'],
           });
         }
+        if (result[STORAGE_KEYS.FLOATING_BALL_ENABLED] !== undefined) {
+          setBallEnabled(result[STORAGE_KEYS.FLOATING_BALL_ENABLED]);
+        }
+        if (result[STORAGE_KEYS.SELECTION_TOOLBAR_ENABLED] !== undefined) {
+          setSelectionEnabled(result[STORAGE_KEYS.SELECTION_TOOLBAR_ENABLED]);
+        }
+        if (result[STORAGE_KEYS.LAST_MODEL_ID] !== undefined) {
+          setPopupModelId(String(result[STORAGE_KEYS.LAST_MODEL_ID]));
+        }
       },
     );
   }, []);
+
+  const handleBallEnabledChange = (value: string) => {
+    setBallEnabled(value);
+    chrome.storage.local.set({ [STORAGE_KEYS.FLOATING_BALL_ENABLED]: value }).catch(() => {});
+  };
+
+  const handleSelectionEnabledChange = (value: string) => {
+    setSelectionEnabled(value);
+    chrome.storage.local.set({ [STORAGE_KEYS.SELECTION_TOOLBAR_ENABLED]: value }).catch(() => {});
+  };
+
+  const handlePopupModelChange = (value: string) => {
+    setPopupModelId(value);
+    if (!value) {
+      // 跟随侧边栏：清除固定模型
+      chrome.storage.local.remove(STORAGE_KEYS.LAST_MODEL_ID).catch(() => {});
+    } else {
+      chrome.storage.local.set({ [STORAGE_KEYS.LAST_MODEL_ID]: Number(value) }).catch(() => {});
+    }
+  };
 
   const handleSave = () => {
     chrome.storage.local.set({
@@ -91,6 +126,55 @@ export function GeneralTab() {
               <option value="dark">{t('settings.themeDark')}</option>
               <option value="system">{t('settings.themeSystem')}</option>
             </select>
+          </div>
+        </div>
+      </section>
+
+      {/* Card A2: 页内快捷交互（悬浮球 / 划词 / 浮窗默认模型，即时生效） */}
+      <section className="card space-y-3">
+        <div className="flex items-center gap-2">
+          <MousePointerClick size={15} className="text-emerald-500 dark:text-emerald-400" />
+          <h3 className="text-sm font-medium text-gray-700 dark:text-gray-200">{t('settings.pageInteractionTitle')}</h3>
+        </div>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('settings.pageInteractionDesc')}</p>
+        <div className="space-y-3">
+          <div>
+            <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('settings.floatingBall')}</label>
+            <select
+              className="input-field"
+              value={ballEnabled}
+              onChange={(e) => handleBallEnabledChange(e.target.value)}
+            >
+              <option value="1">{t('settings.toggleOn')}</option>
+              <option value="0">{t('settings.toggleOff')}</option>
+            </select>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">{t('settings.floatingBallDesc')}</p>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('settings.selectionToolbar')}</label>
+            <select
+              className="input-field"
+              value={selectionEnabled}
+              onChange={(e) => handleSelectionEnabledChange(e.target.value)}
+            >
+              <option value="1">{t('settings.toggleOn')}</option>
+              <option value="0">{t('settings.toggleOff')}</option>
+            </select>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">{t('settings.selectionToolbarDesc')}</p>
+          </div>
+          <div>
+            <label className="block text-xs text-gray-600 dark:text-gray-300 mb-1">{t('settings.floatingModel')}</label>
+            <select
+              className="input-field"
+              value={popupModelId}
+              onChange={(e) => handlePopupModelChange(e.target.value)}
+            >
+              <option value="">{t('settings.floatingModelFollow')}</option>
+              {models.map((model) => (
+                <option key={model.id} value={String(model.id)}>{model.name}</option>
+              ))}
+            </select>
+            <p className="text-[10px] text-gray-400 dark:text-gray-500 mt-1">{t('settings.floatingModelDesc')}</p>
           </div>
         </div>
       </section>

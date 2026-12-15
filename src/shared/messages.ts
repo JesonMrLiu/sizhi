@@ -1,4 +1,5 @@
 import { MSG_TYPES } from './constants';
+import type { SidePanelActionKey } from './constants';
 import type { PageContent, ChatMessageInput, CreateModelConfig, ThinkMode } from './types';
 
 // ===================== Message Type Definitions =====================
@@ -246,6 +247,55 @@ export interface ChunkedSummaryEndMessage {
   conversationId: number;
 }
 
+// ===================== In-Page Floating UI =====================
+/** content → background：请求打开侧边栏并执行动作（需用户手势场景由 Chrome 版本决定是否生效） */
+export interface OpenSidePanelActionMessage {
+  type: typeof MSG_TYPES.OPEN_SIDEPANEL_ACTION;
+  action: SidePanelActionKey;
+  /** action = 'chat-with' 时携带要自动发送的文本（浮窗「送入侧边栏」） */
+  text?: string;
+}
+
+/** background → sidepanel：让侧边栏自动执行动作 */
+export interface SidePanelRunActionMessage {
+  type: typeof MSG_TYPES.SIDEPANEL_RUN_ACTION;
+  action: SidePanelActionKey;
+  text?: string;
+  /** 触发来源页信息（供整页快捷操作时参考） */
+  sourceUrl?: string;
+  sourceTitle?: string;
+}
+
+/** background → content：右键菜单触发页内浮窗 */
+export interface ContextMenuTriggerMessage {
+  type: typeof MSG_TYPES.CONTEXT_MENU_TRIGGER;
+  action: 'summarize' | 'translate';
+}
+
+// ===================== 侧边栏存活检测 =====================
+export interface SidePanelHeartbeatMessage {
+  type: typeof MSG_TYPES.SIDEPANEL_HEARTBEAT;
+}
+
+export interface SidePanelClosedMessage {
+  type: typeof MSG_TYPES.SIDEPANEL_CLOSED;
+}
+
+export interface IsSidePanelAliveMessage {
+  type: typeof MSG_TYPES.IS_SIDEPANEL_ALIVE;
+}
+
+export interface IsSidePanelAliveResultMessage {
+  type: typeof MSG_TYPES.IS_SIDEPANEL_ALIVE;
+  alive: boolean;
+}
+
+/** background → content：通知悬浮球隐藏/显示 */
+export interface SidePanelVisibilityMessage {
+  type: typeof MSG_TYPES.SIDEPANEL_VISIBILITY;
+  visible: boolean;
+}
+
 export type ExtensionMessage =
   | ExtractPageMessage
   | ExtractPageResultMessage
@@ -281,7 +331,15 @@ export type ExtensionMessage =
   | ExtractContentScriptResultMessage
   | ChunkedSummaryStartMessage
   | ChunkedSummaryProgressMessage
-  | ChunkedSummaryEndMessage;
+  | ChunkedSummaryEndMessage
+  | OpenSidePanelActionMessage
+  | SidePanelRunActionMessage
+  | ContextMenuTriggerMessage
+  | SidePanelHeartbeatMessage
+  | SidePanelClosedMessage
+  | IsSidePanelAliveMessage
+  | IsSidePanelAliveResultMessage
+  | SidePanelVisibilityMessage;
 
 // ===================== Message Helpers =====================
 export function sendMessage<T = unknown>(message: ExtensionMessage): Promise<T> {

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Plus, MessageSquare, Globe, Loader2 } from 'lucide-react';
 import { ModelSelector } from '@/sidepanel/components/chat/ModelSelector';
 import { ChatMessageList } from '@/sidepanel/components/chat/ChatMessageList';
@@ -9,7 +10,8 @@ import { useChat } from '@/sidepanel/hooks/useChat';
 import { useModels } from '@/sidepanel/hooks/useModels';
 import { modelConfigRepo } from '@/db/repositories/model-config.repo';
 import { useToast } from '@/sidepanel/components/shared/Toast';
-import { MSG_TYPES } from '@/shared/constants';
+import { MSG_TYPES, STORAGE_KEYS, type SidePanelActionKey } from '@/shared/constants';
+import { getQuickPrompt } from '@/sidepanel/utils/quickPrompts';
 import { extractDomain } from '@/shared/utils';
 import { useTranslation } from '@/sidepanel/contexts/LanguageContext';
 import type { ThinkMode, Attachment, NotionContextItem } from '@/shared/types';
@@ -40,6 +42,20 @@ export function ChatPage() {
       }
     }
   }, [models, chat.selectedModelId, chat.setModel]);
+
+  // 记录最近使用的模型 id：页内浮窗等无模型上下文的请求走此兜底
+  useEffect(() => {
+    if (chat.selectedModelId == null) return;
+    chrome.storage.local
+      .set({ [STORAGE_KEYS.LAST_MODEL_ID]: chat.selectedModelId })
+      .catch(() => {});
+  }, [chat.selectedModelId]);
+
+  // 挂载时全量同步模型配置到 storage 桥接层
+  // （后台浮窗/快捷请求按此选择模型；repo 增删改时也会自动同步，此处兜底存量数据）
+  useEffect(() => {
+    modelConfigRepo.syncToStorage().catch(() => {});
+  }, []);
 
   // Get current window ID on mount
   useEffect(() => {
@@ -152,6 +168,45 @@ export function ChatPage() {
   const handleNewChat = useCallback(() => {
     chat.clearCurrentChat();
   }, [chat]);
+
+  // 远程命令：悬浮球快捷菜单 / 右键菜单 → 打开侧边栏后自动执行动作
+  // （handler 经 ref 传递，避免依赖变化导致 listener 反复装卸）
+  const navigate = useNavigate();
+  const runActionRef = useRef<(action: SidePanelActionKey, text?: string) => void>(() => {});
+
+  useEffect(() => {
+    runActionRef.current = (action, text) => {
+      switch (action) {
+        case 'summarize':
+        case 'translate-zh':
+        case 'translate-en':
+          getQuickPrompt(action)
+            .then((prompt) => handleQuickAction(prompt))
+            .catch(() => {});
+          break;
+        case 'chat-with':
+          // 浮窗「送入侧边栏」：把原文 + 结果作为上下文自动发起会话
+          if (text) handleSend(text);
+          break;
+        case 'settings':
+          navigate('/settings');
+          break;
+        default:
+          break;
+      }
+    };
+  }, [handleQuickAction, handleSend, navigate]);
+
+  useEffect(() => {
+    const listener = (message: any) => {
+      if (message?.type === MSG_TYPES.SIDEPANEL_RUN_ACTION) {
+        runActionRef.current(message.action as SidePanelActionKey, message.text);
+      }
+      return false;
+    };
+    chrome.runtime.onMessage.addListener(listener);
+    return () => chrome.runtime.onMessage.removeListener(listener);
+  }, []);
 
   const hasMessages = chat.messages.length > 0 || chat.isStreaming;
   const hasModels = models.length > 0;

@@ -4,3 +4,6 @@ dist/
 .DS_Store
 .claude/
 .idea
+
+# content script 单文件构建产物（npm run build 生成）
+public/content-script.js

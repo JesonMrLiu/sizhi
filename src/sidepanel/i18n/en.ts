@@ -225,6 +225,17 @@ const en: Record<string, string> = {
   'settings.quickPromptTranslateZh': 'En→Zh',
   'settings.quickPromptTranslateEn': 'Zh→En',
   'settings.resetToDefault': 'Reset to default',
+  'settings.pageInteractionTitle': 'In-Page Quick Actions',
+  'settings.pageInteractionDesc': 'Use PageLens directly on web pages without opening the side panel.',
+  'settings.floatingBall': 'Floating ball',
+  'settings.floatingBallDesc': 'Show a shortcut on web pages for page summarization and translation.',
+  'settings.selectionToolbar': 'Selection quick actions',
+  'settings.selectionToolbarDesc': 'Show Summarize / Translate buttons when selecting text; results appear in an in-page popup.',
+  'settings.floatingModel': 'Popup default model',
+  'settings.floatingModelDesc': 'Model used by the in-page popup (selection summarize/translate). "Follow side panel" uses the model recently selected in the side panel.',
+  'settings.floatingModelFollow': 'Follow side panel',
+  'settings.toggleOn': 'On',
+  'settings.toggleOff': 'Off',
 
   // === formatDate ===
   'date.justNow': 'Just now',
