@@ -1,4 +1,4 @@
-// PageLens 浏览器右键菜单：划词总结/翻译（页内浮窗）+ 整页总结/翻译（侧边栏自动执行）
+// 拾知 SIZHI 浏览器右键菜单：划词总结/翻译（页内浮窗）+ 整页总结/翻译（侧边栏自动执行）
 import { MSG_TYPES } from '@/shared/constants';
 import { openSidePanelAndNotify } from './message-router';
 
@@ -16,22 +16,22 @@ export function setupContextMenus(): void {
     chrome.contextMenus.removeAll(() => {
       chrome.contextMenus.create({
         id: MENU_IDS.selectionSummarize,
-        title: 'PageLens：总结选中内容',
+        title: '拾知：总结选中内容',
         contexts: ['selection'],
       });
       chrome.contextMenus.create({
         id: MENU_IDS.selectionTranslate,
-        title: 'PageLens：翻译选中内容',
+        title: '拾知：翻译选中内容',
         contexts: ['selection'],
       });
       chrome.contextMenus.create({
         id: MENU_IDS.pageSummarize,
-        title: 'PageLens：总结整页',
+        title: '拾知：总结整页',
         contexts: ['page'],
       });
       chrome.contextMenus.create({
         id: MENU_IDS.pageTranslate,
-        title: 'PageLens：翻译整页',
+        title: '拾知：翻译整页',
         contexts: ['page'],
       });
     });

@@ -25,7 +25,7 @@ export function useModels(): UseModelsReturn {
       setModels(allModels);
       setDefaultModel(modelConfigRepo.getDefault());
     } catch (err) {
-      console.error('[PageLens] Failed to load models:', err);
+      console.error('[SIZHI] Failed to load models:', err);
     } finally {
       setIsLoading(false);
     }

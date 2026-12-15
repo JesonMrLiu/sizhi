@@ -1,4 +1,4 @@
-// PageLens 页内结果浮窗：轻量对话形态
+// 拾知 SIZHI 页内结果浮窗：轻量对话形态
 // - 划词/右键触发的 AI 请求流式渲染
 // - 支持浮窗内多轮追问（多行输入框 + 发送按钮），复杂追问可送入侧边栏
 // - 单例浮窗：重复触发时重置对话并取消上一条流
@@ -7,7 +7,6 @@ import { ensureUiRoot, el } from './root';
 import { t } from './labels';
 import { renderMarkdown } from './markdown';
 import {
-  ICON_LENS,
   ICON_COPY,
   ICON_REFRESH,
   ICON_SQUARE,
@@ -67,9 +66,11 @@ function ensurePopup(): HTMLElement {
   const shadow = ensureUiRoot();
 
   popupEl = el('div', 'pl-popup');
+  // 标题栏使用品牌 logo（icons 已列入 web_accessible_resources）
+  const logoUrl = chrome.runtime.getURL('icons/icon-32.png');
   popupEl.innerHTML = `
     <div class="pl-popup-header">
-      ${ICON_LENS.replace('<svg ', '<svg class="pl-popup-logo" ')}
+      <img class="pl-popup-logo" src="${logoUrl}" alt="拾知">
       <div class="pl-popup-title"></div>
       <button class="pl-popup-close" title="close">${ICON_X}</button>
     </div>
@@ -406,7 +407,7 @@ function registerStreamListener() {
     if (msg?.conversationId !== sessionId) return;
     switch (msg.type) {
       case MSG_TYPES.CHAT_STREAM_CHUNK: {
-        console.log('[PageLens] popup received chunk, len:', msg.content?.length);
+        console.log('[SIZHI] popup received chunk, len:', msg.content?.length);
         const last = turns[turns.length - 1];
         if (last?.role === 'assistant') {
           last.content += msg.content || '';
@@ -415,7 +416,7 @@ function registerStreamListener() {
         break;
       }
       case MSG_TYPES.CHAT_STREAM_END: {
-        console.log('[PageLens] popup stream end, fullContent length:', msg.fullContent?.length ?? 0);
+        console.log('[SIZHI] popup stream end, fullContent length:', msg.fullContent?.length ?? 0);
         const last = turns[turns.length - 1];
         if (last?.role === 'assistant') {
           last.content = msg.fullContent || last.content;
@@ -428,7 +429,7 @@ function registerStreamListener() {
         break;
       }
       case MSG_TYPES.CHAT_STREAM_ERROR: {
-        console.log('[PageLens] popup stream error:', msg.error);
+        console.log('[SIZHI] popup stream error:', msg.error);
         const last = turns[turns.length - 1];
         if (last?.role === 'assistant') {
           const hasPartial = !!last.content;
@@ -570,7 +571,7 @@ function handleSendToPanel() {
   const content = [...turns].reverse().find((x) => x.role === 'assistant')?.content || '';
   if (!content) return;
   const text = [
-    '以下是我在页面中划选的内容与 PageLens 浮窗的处理结果，请作为后续对话的上下文：',
+    '以下是我在页面中划选的内容与拾知浮窗的处理结果，请作为后续对话的上下文：',
     '',
     '【选中原文】',
     lastOptions?.sourceText || '（未提供原文）',

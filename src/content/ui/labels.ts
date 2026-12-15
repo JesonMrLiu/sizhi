@@ -1,4 +1,4 @@
-// PageLens 页内 UI 文案（content script 不走 React i18n 体系，独立轻量实现）
+// 拾知 SIZHI 页内 UI 文案（content script 不走 React i18n 体系，独立轻量实现）
 
 export type UiLang = 'zh' | 'en';
 
@@ -29,7 +29,7 @@ const zh = {
     errorTitle: '出错了',
     noModel: '尚未配置模型，请打开侧边栏设置默认模型后重试',
     emptyResponse: '模型未返回内容，请点「重试」；若多次如此请到侧边栏确认模型是否可用',
-    sidePanelUnavailable: '无法自动打开侧边栏，请点击浏览器工具栏中的 PageLens 图标',
+    sidePanelUnavailable: '无法自动打开侧边栏，请点击浏览器工具栏中的拾知（SIZHI）图标',
   },
 };
 
@@ -60,7 +60,7 @@ const en: typeof zh = {
     errorTitle: 'Error',
     noModel: 'No model configured. Open the side panel to set a default model, then retry.',
     emptyResponse: 'The model returned no content. Click Retry; if it keeps happening, verify the model works in the side panel.',
-    sidePanelUnavailable: 'Cannot open the side panel automatically. Click the PageLens icon in the browser toolbar.',
+    sidePanelUnavailable: 'Cannot open the side panel automatically. Click the SIZHI icon in the browser toolbar.',
   },
 };
 

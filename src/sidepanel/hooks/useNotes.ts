@@ -32,7 +32,7 @@ export function useNotes(): UseNotesReturn {
         : noteRepo.getBySourceType(filter);
       setNotes(allNotes);
     } catch (err) {
-      console.error('[PageLens] Failed to load notes:', err);
+      console.error('[SIZHI] Failed to load notes:', err);
     } finally {
       setIsLoading(false);
     }
@@ -93,7 +93,7 @@ export function useNotes(): UseNotesReturn {
           mermaidImages = undefined;
         }
       } catch (err) {
-        console.warn('[PageLens] Mermaid 渲染异常，将回退为代码块:', err);
+        console.warn('[SIZHI] Mermaid 渲染异常，将回退为代码块:', err);
         mermaidImages = undefined;
       }
 

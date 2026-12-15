@@ -362,20 +362,20 @@ export async function createFeishuDocument(
   //    表格走「创建嵌套块(descendants)」一次性建出带内容的整张表，内容随表一并写入。
   const { blockIds: createdBlockIds, skipped } = await writeBlocksWithFallback(
     token, docId, blocks,
-    (origIdx) => console.warn(`[PageLens] 表格 #${origIdx} 已降级为结构化段落`),
+    (origIdx) => console.warn(`[SIZHI] 表格 #${origIdx} 已降级为结构化段落`),
   );
 
   // 4. Upload mermaid images and bind to placeholder blocks
   for (const [blockIdx, img] of imageBlockIndices) {
     const blockId = createdBlockIds[blockIdx];
     if (!blockId) {
-      console.warn(`[PageLens] Mermaid 图片占位块 #${blockIdx} 未找到 block_id，跳过上传`);
+      console.warn(`[SIZHI] Mermaid 图片占位块 #${blockIdx} 未找到 block_id，跳过上传`);
       continue;
     }
     try {
       await uploadAndBindImage(token, docId, blockId, img);
     } catch (err) {
-      console.warn(`[PageLens] Mermaid 图片上传失败（块 #${blockIdx}）:`, err);
+      console.warn(`[SIZHI] Mermaid 图片上传失败（块 #${blockIdx}）:`, err);
       // 绑图失败：删除已创建的空 image 块，避免文档残留破损图在后续编辑时触发 1770013
       await deleteBlock(token, docId, blockId);
       // 单张图失败不中断整体导出
@@ -431,7 +431,7 @@ async function writePlainSegment(
     const cls = classifyFeishuBlockError(result.code);
     // 权限/限频/系统类错误：不降级，直接抛出
     if (cls.kind === 'permission' || cls.kind === 'rate' || cls.kind === 'other') {
-      console.error('[PageLens] 批量写入失败（不降级），批次摘要:', summarizeBatch(batch));
+      console.error('[SIZHI] 批量写入失败（不降级），批次摘要:', summarizeBatch(batch));
       throw new Error(
         `文档已创建，但写入正文失败（错误码 ${result.code}：${result.code === 0 ? '' : cls.hint}）`,
       );
@@ -439,7 +439,7 @@ async function writePlainSegment(
 
     // 校验/限额类错误：降级为逐块单独写入，定位并跳过坏块
     console.warn(
-      `[PageLens] 批次（${batch.length} 块）失败 code=${result.code}（${cls.kind}），降级逐块写入。批次摘要:`,
+      `[SIZHI] 批次（${batch.length} 块）失败 code=${result.code}（${cls.kind}），降级逐块写入。批次摘要:`,
       summarizeBatch(batch),
     );
     for (let i = 0; i < batch.length; i++) {
@@ -461,7 +461,7 @@ async function writePlainSegment(
       }
       skipped.push({ origIdx, blockType: block.block_type, code: single.code });
       console.error(
-        `[PageLens] 跳过坏块 origIdx=${origIdx} bt=${block.block_type} code=${single.code}，摘要:`,
+        `[SIZHI] 跳过坏块 origIdx=${origIdx} bt=${block.block_type} code=${single.code}，摘要:`,
         summarizeBatch([block]),
       );
       // 坏块不占用根槽位，rootCount 不变
@@ -554,7 +554,7 @@ async function writeBlocksWithFallback(
           blockIds[origIdx] = res.tableBlockId;
           currentRootCount += 1; // 整张表占 1 个根槽位
           console.log(
-            `[PageLens] 表格 #${origIdx} 创建成功 ${table.rows.length}×${table.columnCount}，tableBlockId=${res.tableBlockId}`,
+            `[SIZHI] 表格 #${origIdx} 创建成功 ${table.rows.length}×${table.columnCount}，tableBlockId=${res.tableBlockId}`,
           );
           handled = true;
         } else {
@@ -566,12 +566,12 @@ async function writeBlocksWithFallback(
             );
           }
           console.warn(
-            `[PageLens] 表格 #${origIdx} descendant 失败 code=${res.code}（${cls.kind}），降级为段落。rows=${table.rows.length} cols=${table.columnCount}`,
+            `[SIZHI] 表格 #${origIdx} descendant 失败 code=${res.code}（${cls.kind}），降级为段落。rows=${table.rows.length} cols=${table.columnCount}`,
           );
         }
       } else {
         console.warn(
-          `[PageLens] 表格 #${origIdx} 单元格数 ${cellCount} 超过 ${TABLE_DESC_CELL_LIMIT} 上限，直接降级为段落`,
+          `[SIZHI] 表格 #${origIdx} 单元格数 ${cellCount} 超过 ${TABLE_DESC_CELL_LIMIT} 上限，直接降级为段落`,
         );
       }
 
@@ -584,7 +584,7 @@ async function writeBlocksWithFallback(
         currentRootCount += written;
         onTableFallback?.(origIdx);
         console.warn(
-          `[PageLens] 表格 #${origIdx} 已降级为 ${fallbackBlocks.length} 个段落（成功 ${written} 个）`,
+          `[SIZHI] 表格 #${origIdx} 已降级为 ${fallbackBlocks.length} 个段落（成功 ${written} 个）`,
         );
       }
       i++;
@@ -604,7 +604,7 @@ async function deleteBlock(token: string, docId: string, blockId: string): Promi
     });
     await safeParseJSON(resp, url);
   } catch (err) {
-    console.warn(`[PageLens] 删除 block ${blockId} 失败（忽略）:`, err);
+    console.warn(`[SIZHI] 删除 block ${blockId} 失败（忽略）:`, err);
   }
 }
 

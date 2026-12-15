@@ -25,7 +25,7 @@ export function useFeishu(): UseFeishuReturn {
       setConfigs(allConfigs);
       setActiveConfig(feishuConfigRepo.getActive());
     } catch (err) {
-      console.error('[PageLens] Failed to load Feishu config:', err);
+      console.error('[SIZHI] Failed to load Feishu config:', err);
     } finally {
       setIsLoading(false);
     }

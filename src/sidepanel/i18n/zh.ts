@@ -226,7 +226,7 @@ const zh: Record<string, string> = {
   'settings.quickPromptTranslateEn': '中→英',
   'settings.resetToDefault': '恢复默认',
   'settings.pageInteractionTitle': '页内快捷交互',
-  'settings.pageInteractionDesc': '在网页中直接使用 PageLens，无需打开侧边栏。',
+  'settings.pageInteractionDesc': '在网页中直接使用拾知（SIZHI），无需打开侧边栏。',
   'settings.floatingBall': '页内悬浮球',
   'settings.floatingBallDesc': '网页右侧显示快捷入口，支持整页总结/翻译。',
   'settings.selectionToolbar': '划词快捷操作',

@@ -1,4 +1,4 @@
-// PageLens 页内 UI 图标（内联 SVG，stroke 风格与 sidepanel 的 lucide 一致）
+// 拾知 SIZHI 页内 UI 图标（内联 SVG，stroke 风格与 sidepanel 的 lucide 一致）
 
 const svg = (inner: string, viewBox = '0 0 24 24') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;

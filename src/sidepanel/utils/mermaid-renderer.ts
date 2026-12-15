@@ -162,7 +162,7 @@ export async function renderMermaidToPng(
       height: canvas.height,
     };
   } catch (err) {
-    console.warn(`[PageLens] Mermaid 渲染失败（块 #${index}）:`, err);
+    console.warn(`[SIZHI] Mermaid 渲染失败（块 #${index}）:`, err);
     return null;
   }
 }

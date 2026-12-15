@@ -226,7 +226,7 @@ const en: Record<string, string> = {
   'settings.quickPromptTranslateEn': 'Zh→En',
   'settings.resetToDefault': 'Reset to default',
   'settings.pageInteractionTitle': 'In-Page Quick Actions',
-  'settings.pageInteractionDesc': 'Use PageLens directly on web pages without opening the side panel.',
+  'settings.pageInteractionDesc': 'Use SIZHI directly on web pages without opening the side panel.',
   'settings.floatingBall': 'Floating ball',
   'settings.floatingBallDesc': 'Show a shortcut on web pages for page summarization and translation.',
   'settings.selectionToolbar': 'Selection quick actions',

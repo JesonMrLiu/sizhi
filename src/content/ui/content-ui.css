@@ -1,4 +1,4 @@
-/* PageLens 页内 UI 样式（注入 Shadow DOM，与宿主页面完全隔离） */
+/* 拾知 SIZHI 页内 UI 样式（注入 Shadow DOM，与宿主页面完全隔离） */
 
 /* ========== 悬浮球 ========== */
 .pl-ball {
@@ -178,11 +178,12 @@
   -webkit-user-select: none;
   flex-shrink: 0;
 }
-.pl-popup-header svg.pl-popup-logo {
-  width: 16px;
-  height: 16px;
-  color: #6366f1;
+.pl-popup-header img.pl-popup-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
   flex-shrink: 0;
+  pointer-events: none;
 }
 .pl-popup-title {
   flex: 1;

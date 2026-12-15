@@ -37,33 +37,33 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 (async () => {
   // 仅顶层 frame 注入 UI（iframe 内无悬浮球）
   if (window.self !== window.top) {
-    console.log('[PageLens] in iframe, skip floating UI');
+    console.log('[SIZHI] in iframe, skip floating UI');
     return;
   }
 
   console.log(
-    `[PageLens] content script v${chrome.runtime.getManifest().version} (standalone) loaded on`,
+    `[SIZHI] content script v${chrome.runtime.getManifest().version} (standalone) loaded on`,
     window.location.href,
   );
 
   try {
     await initUiLang();
   } catch (err) {
-    console.error('[PageLens] initUiLang failed:', err);
+    console.error('[SIZHI] initUiLang failed:', err);
   }
 
   // 两个模块独立初始化：一个失败不影响另一个
   try {
     await initFloatingBall();
-    console.log('[PageLens] floating ball ready');
+    console.log('[SIZHI] floating ball ready');
   } catch (err) {
-    console.error('[PageLens] floating ball init failed:', err);
+    console.error('[SIZHI] floating ball init failed:', err);
   }
 
   try {
     await initSelectionToolbar();
-    console.log('[PageLens] selection toolbar ready');
+    console.log('[SIZHI] selection toolbar ready');
   } catch (err) {
-    console.error('[PageLens] selection toolbar init failed:', err);
+    console.error('[SIZHI] selection toolbar init failed:', err);
   }
 })();

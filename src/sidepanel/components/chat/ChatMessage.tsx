@@ -82,7 +82,7 @@ export function ChatMessage({ message, conversationTitle }: ChatMessageProps) {
       setSaved(true);
       showToast('success', t('chatMessage.savedAsNote'));
     } catch (err) {
-      console.error('[PageLens] Failed to save note:', err);
+      console.error('[SIZHI] Failed to save note:', err);
       showToast('error', t('chatMessage.saveFailed'));
     } finally {
       setSaving(false);

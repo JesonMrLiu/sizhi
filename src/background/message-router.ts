@@ -129,7 +129,7 @@ export function setupMessageRouter(): void {
         }
 
         default:
-          console.warn('[PageLens] Unknown message type:', msg.type);
+          console.warn('[SIZHI] Unknown message type:', msg.type);
           break;
       }
     },
@@ -435,7 +435,7 @@ function handleDirectChat({
       abortSignal: abortController.signal,
       onChunk: (content) => {
         fullContent += content;
-        console.log('[PageLens][sw] onChunk, len:', content.length, 'total:', fullContent.length);
+        console.log('[SIZHI][sw] onChunk, len:', content.length, 'total:', fullContent.length);
         sendToSender({
           type: MSG_TYPES.CHAT_STREAM_CHUNK,
           conversationId,
@@ -443,7 +443,7 @@ function handleDirectChat({
         });
       },
       onEnd: () => {
-        console.log('[PageLens][sw] onEnd, total:', fullContent.length);
+        console.log('[SIZHI][sw] onEnd, total:', fullContent.length);
         activeStreams.delete(conversationId);
         sendToSender({
           type: MSG_TYPES.CHAT_STREAM_END,
@@ -453,7 +453,7 @@ function handleDirectChat({
         });
       },
       onError: async (error) => {
-        console.log('[PageLens][sw] onError:', error);
+        console.log('[SIZHI][sw] onError:', error);
         // 上下文超长且未重试过 → 降级摘要后重试
         if (!hasRetried && isContextLengthError(error)) {
           hasRetried = true;

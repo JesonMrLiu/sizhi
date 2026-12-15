@@ -31,11 +31,11 @@ chrome.scripting
     return undefined;
   })
   .then(() => {
-    console.log('[PageLens] content script registered');
+    console.log('[SIZHI] content script registered');
   })
   .catch((err) => {
-    console.error('[PageLens] register content script failed:', err);
+    console.error('[SIZHI] register content script failed:', err);
   });
 
 // Log startup
-console.log('[PageLens] Background service worker initialized');
+console.log('[SIZHI] Background service worker initialized');

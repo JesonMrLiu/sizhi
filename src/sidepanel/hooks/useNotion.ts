@@ -27,7 +27,7 @@ export function useNotion(): UseNotionReturn {
       setConfigs(allConfigs);
       setActiveConfig(notionConfigRepo.getActive());
     } catch (err) {
-      console.error('[PageLens] Failed to load Notion config:', err);
+      console.error('[SIZHI] Failed to load Notion config:', err);
     } finally {
       setIsLoading(false);
     }

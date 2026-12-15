@@ -511,7 +511,7 @@ export async function syncNotionPage(params: {
       const delResp = await notionRequest(token, 'DELETE', `/blocks/${b.id}`);
       if (!delResp.ok) {
         // 单个块删除失败不中断整体同步，记录后继续
-        console.warn(`[PageLens] 删除旧块 ${b.id} 失败：`, describeNotionError(delResp.status, delResp.data));
+        console.warn(`[SIZHI] 删除旧块 ${b.id} 失败：`, describeNotionError(delResp.status, delResp.data));
       }
     }
 

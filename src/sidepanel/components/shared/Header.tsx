@@ -19,7 +19,7 @@ export function Header() {
         <div className="w-6 h-6 rounded bg-primary-600 dark:bg-primary-500 flex items-center justify-center">
           <span className="text-white text-[9px] font-bold">PL</span>
         </div>
-        <h1 className="text-sm font-semibold text-gray-800 dark:text-gray-100">PageLens</h1>
+        <h1 className="text-sm font-semibold text-gray-800 dark:text-gray-100">拾知 SIZHI</h1>
       </div>
       <nav className="flex items-center gap-1">
         {navItems.map((item) => {

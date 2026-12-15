@@ -1,4 +1,4 @@
-// PageLens 页内悬浮球：常驻图标 + 快捷菜单 + 拖动换位 + 位置记忆
+// 拾知 SIZHI 页内悬浮球：常驻图标 + 快捷菜单 + 拖动换位 + 位置记忆
 import { MSG_TYPES, STORAGE_KEYS } from '@/shared/constants';
 import { ensureUiRoot, getUiHost, el } from './root';
 import { t } from './labels';
@@ -163,7 +163,7 @@ function createBall(): HTMLElement {
   // 显示插件 logo 图片（icons 已列入 web_accessible_resources）；加载失败回退内联透镜图标
   const logo = document.createElement('img');
   logo.src = chrome.runtime.getURL('icons/icon-48.png');
-  logo.alt = 'PageLens';
+  logo.alt = '拾知';
   // logo 撑满整个圆形（白描边环在最外圈）
   logo.style.cssText =
     'width: 100%; height: 100%; border-radius: 50%; object-fit: cover; pointer-events: none; display: block;';

@@ -84,10 +84,10 @@ export async function initDatabase(): Promise<AppData> {
     cachedData.conversations = cachedData.conversations.filter((c) => !expiredIds.has(c.id));
     cachedData.messages = cachedData.messages.filter((m) => !expiredIds.has(m.conversation_id));
     await saveDatabase();
-    console.log(`[PageLens] Pruned ${expired.length} expired conversations (>24h)`);
+    console.log(`[SIZHI] Pruned ${expired.length} expired conversations (>24h)`);
   }
 
-  console.log('[PageLens] Data store initialized');
+  console.log('[SIZHI] Data store initialized');
   return cachedData;
 }
 
@@ -111,7 +111,7 @@ export async function saveDatabase(): Promise<void> {
   try {
     await chrome.storage.local.set({ [STORAGE_KEY]: cachedData });
   } catch (err) {
-    console.error('[PageLens] Failed to save database:', err);
+    console.error('[SIZHI] Failed to save database:', err);
     throw err;
   }
 }

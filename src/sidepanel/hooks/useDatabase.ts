@@ -24,9 +24,9 @@ export function useDatabase(): UseDatabaseReturn {
     try {
       await initDatabase();
       setIsReady(true);
-      console.log('[PageLens] Data store ready');
+      console.log('[SIZHI] Data store ready');
     } catch (err: any) {
-      console.error('[PageLens] Data store initialization failed:', err);
+      console.error('[SIZHI] Data store initialization failed:', err);
       setError(err.message || 'Initialization failed');
       setIsReady(false);
     } finally {

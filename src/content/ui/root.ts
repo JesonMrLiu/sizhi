@@ -1,4 +1,4 @@
-// PageLens 页内 UI 根节点：Shadow DOM 挂载，样式与宿主页面完全隔离
+// 拾知 SIZHI 页内 UI 根节点：Shadow DOM 挂载，样式与宿主页面完全隔离
 import cssText from './content-ui.css?inline';
 
 const HOST_ID = 'pagelens-floating-ui';
@@ -8,7 +8,7 @@ let cachedShadow: ShadowRoot | null = null;
 /**
  * 获取页内 UI 宿主元素。
  * closed Shadow DOM 内部元素的事件对外 retarget 为该 host，
- * 页面级监听用「e.target === getUiHost()」即可判定点击发生在 PageLens UI 内。
+ * 页面级监听用「e.target === getUiHost()」即可判定点击发生在拾知 UI 内。
  */
 export function getUiHost(): HTMLElement | null {
   return document.getElementById(HOST_ID);

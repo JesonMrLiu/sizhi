@@ -1,4 +1,4 @@
-// PageLens 划词工具条：选中文本后浮现「总结 / 翻译」按钮，点击后在页内浮窗流式输出
+// 拾知 SIZHI 划词工具条：选中文本后浮现「总结 / 翻译」按钮，点击后在页内浮窗流式输出
 import { MSG_TYPES, STORAGE_KEYS, SELECTION_SUMMARIZE_PROMPT, SELECTION_TRANSLATE_ZH_PROMPT, SELECTION_TRANSLATE_EN_PROMPT, CJK_RATIO_THRESHOLD, SELECTION_MIN_LENGTH } from '@/shared/constants';
 import { ensureUiRoot, getUiHost, el } from './root';
 import { t } from './labels';
@@ -217,7 +217,7 @@ function setupListeners() {
   // 鼠标抬起时检测选区
   document.addEventListener('mouseup', (e) => {
     if (!enabled) return;
-    // closed Shadow DOM 下，PageLens UI 内部元素的事件 target 对外重定向为 host
+    // closed Shadow DOM 下，拾知 UI 内部元素的事件 target 对外重定向为 host
     // （composedPath 对外部监听不可靠，不能用 includes 判断）
     if (e.target === getUiHost()) return;
     scheduleHide();
@@ -228,7 +228,7 @@ function setupListeners() {
       if (isPopupOpen()) return;
       const info = getSelectionInfo();
       if (info) {
-        console.log('[PageLens] selection detected, showing toolbar:', info.text.slice(0, 30));
+        console.log('[SIZHI] selection detected, showing toolbar:', info.text.slice(0, 30));
         showToolbar(info.text, info.rect, info.firstRect);
       }
     }, 30);

@@ -41,6 +41,6 @@ export async function syncModelsToStorage(models: ModelConfig[]): Promise<void> 
       [STORAGE_KEYS.MODELS_BRIDGE]: models.map(toBridgeModel),
     });
   } catch (err) {
-    console.error('[PageLens] sync models to storage failed:', err);
+    console.error('[SIZHI] sync models to storage failed:', err);
   }
 }
