@@ -82,7 +82,7 @@ await page.ready;
 await page.send('Runtime.enable');
 await page.send('Page.enable');
 
-// 在多个 SW 中识别 PageLens 的（manifest.name 匹配）
+// 在多个 SW 中识别拾知 SIZHI 的（manifest.name 匹配）
 let sw = null;
 for (const candidate of swCandidates) {
   const conn = new Cdp(candidate.webSocketDebuggerUrl, 'sw-probe');
@@ -91,7 +91,7 @@ for (const candidate of swCandidates) {
   try {
     const name = await conn.evaluate('chrome.runtime.getManifest().name');
     console.log('[e2e] probe', candidate.url.slice(0, 70), '→', name);
-    if (name === 'PageLens') {
+    if (name === '拾知 SIZHI') {
       conn.label = 'sw';
       sw = conn;
       break;
@@ -100,7 +100,7 @@ for (const candidate of swCandidates) {
     // 非扩展 SW，跳过
   }
 }
-if (!sw) throw new Error('PageLens service worker not found');
+if (!sw) throw new Error('SIZHI service worker not found');
 
 // 1. SW：写入 mock 模型桥接配置
 const setResult = await sw.evaluate(`

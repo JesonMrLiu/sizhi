@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 高层架构
 
-PageLens 是 Manifest V3 浏览器扩展（Chrome / Edge），分三个运行上下文，由 `manifest.config.ts` 声明，三者通过 **Chrome Runtime Messaging** 通信；UI 不直接发起 AI 请求，一律经后台：
+拾知 SIZHI 是 Manifest V3 浏览器扩展（Chrome / Edge），分三个运行上下文，由 `manifest.config.ts` 声明，三者通过 **Chrome Runtime Messaging** 通信；UI 不直接发起 AI 请求，一律经后台：
 
 - **Side Panel**（React 18 应用，入口 `index.html` → `src/sidepanel/index.tsx`）—— 所有 UI
 - **Background Service Worker**（`src/background/index.ts`）—— 消息路由、AI / 飞书 / Notion 调用、页面提取编排

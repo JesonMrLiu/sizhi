@@ -1,7 +1,7 @@
 // 拾知 SIZHI 页内 UI 根节点：Shadow DOM 挂载，样式与宿主页面完全隔离
 import cssText from './content-ui.css?inline';
 
-const HOST_ID = 'pagelens-floating-ui';
+const HOST_ID = 'sizhi-floating-ui';
 
 let cachedShadow: ShadowRoot | null = null;
 

@@ -15,18 +15,27 @@ setupContextMenus();
 // 不受页面 CSP 影响（crxjs loader 的动态 import 会被严格 CSP 页面拦截）。
 // SW 每次唤醒都会执行，getRegisteredContentScripts 保证幂等。
 const CONTENT_SCRIPT_REGISTRATION = {
-  id: 'pagelens-inpage-ui',
+  id: 'sizhi-inpage-ui',
   matches: ['http://*/*', 'https://*/*'],
   js: ['content-script.js'],
   runAt: 'document_idle' as const,
   persistAcrossSessions: true,
 };
 
+// 品牌更名遗留：清理旧版注册（pagelens-inpage-ui），避免新旧两套 content script 同时注入
+const LEGACY_CONTENT_SCRIPT_ID = 'pagelens-inpage-ui';
+
 chrome.scripting
   .getRegisteredContentScripts()
-  .then((registered) => {
+  .then(async (registered) => {
+    if (registered.some((s) => s.id === LEGACY_CONTENT_SCRIPT_ID)) {
+      await chrome.scripting
+        .unregisterContentScripts({ ids: [LEGACY_CONTENT_SCRIPT_ID] })
+        .catch(() => {});
+      console.log('[SIZHI] legacy content script registration removed');
+    }
     if (!registered.some((s) => s.id === CONTENT_SCRIPT_REGISTRATION.id)) {
-      return chrome.scripting.registerContentScripts([CONTENT_SCRIPT_REGISTRATION]);
+      await chrome.scripting.registerContentScripts([CONTENT_SCRIPT_REGISTRATION]);
     }
     return undefined;
   })

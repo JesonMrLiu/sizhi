@@ -25,7 +25,7 @@ class Cdp {
         msg.error ? reject(new Error(JSON.stringify(msg.error))) : resolve(msg.result);
       } else if (msg.method === 'Runtime.consoleAPICalled') {
         const text = msg.params.args.map((a) => a.value ?? a.description ?? '').join(' ');
-        if (text.includes('PageLens')) logs.push(`[${this.label}] ${text}`);
+        if (text.includes('SIZHI')) logs.push(`[${this.label}] ${text}`);
       } else if (msg.method === 'Runtime.exceptionThrown') {
         logs.push(`[${this.label}][EXC] ${(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || '').slice(0, 300)}`);
       }
@@ -46,7 +46,7 @@ class Cdp {
 const targets = await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`).then((r) => r.json());
 const pageTarget = targets.find((t) => t.type === 'page');
 const swTarget = targets.find((t) => t.type === 'service_worker' && t.url.includes('service-worker'));
-if (!swTarget) throw new Error('PageLens SW target not found');
+if (!swTarget) throw new Error('SIZHI SW target not found');
 
 const sw = new Cdp(swTarget.webSocketDebuggerUrl, 'sw');
 await Promise.race([sw.ready, timeout(5000, 'sw ws')]);
@@ -139,6 +139,6 @@ const shot = await Promise.race([
 fs.writeFileSync('e2e-popup.png', Buffer.from(shot.data, 'base64'));
 console.log('[diag] screenshot saved');
 
-console.log('\n===== PAGLENS LOGS =====');
+console.log('\n===== SIZHI LOGS =====');
 for (const line of logs) console.log(line);
 process.exit(0);

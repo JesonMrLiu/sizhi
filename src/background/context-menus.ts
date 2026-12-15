@@ -3,10 +3,10 @@ import { MSG_TYPES } from '@/shared/constants';
 import { openSidePanelAndNotify } from './message-router';
 
 const MENU_IDS = {
-  selectionSummarize: 'pagelens-selection-summarize',
-  selectionTranslate: 'pagelens-selection-translate',
-  pageSummarize: 'pagelens-page-summarize',
-  pageTranslate: 'pagelens-page-translate',
+  selectionSummarize: 'sizhi-selection-summarize',
+  selectionTranslate: 'sizhi-selection-translate',
+  pageSummarize: 'sizhi-page-summarize',
+  pageTranslate: 'sizhi-page-translate',
 } as const;
 
 /** 安装/更新时注册右键菜单（onInstalled 仅在安装、更新、浏览器更新时触发，不会重复创建） */

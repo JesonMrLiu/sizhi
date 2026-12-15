@@ -10,10 +10,10 @@ http
     if (req.method === 'GET' && req.url.startsWith('/test')) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       res.end(`<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>PageLens E2E Test</title></head>
+<html><head><meta charset="utf-8"><title>SIZHI E2E Test</title></head>
 <body style="margin:60px;font:16px sans-serif;max-width:640px">
 <h1>测试页面</h1>
-<p id="target">${'PageLens 端到端测试段落。'.repeat(12)}</p>
+<p id="target">${'SIZHI 端到端测试段落。'.repeat(12)}</p>
 <p>第二段文字用于滚动边界验证。</p>
 </body></html>`);
       return;

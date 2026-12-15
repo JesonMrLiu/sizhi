@@ -98,7 +98,7 @@ npm run build
 ## 项目结构
 
 ```
-page-lens/
+sizhi/
 ├── index.html                    # 侧边栏入口 HTML
 ├── manifest.config.ts            # Manifest V3 配置（Chrome / Edge 通用）
 ├── vite.config.ts                # Vite 构建配置
