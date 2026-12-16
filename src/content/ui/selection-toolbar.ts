@@ -139,8 +139,18 @@ function showToolbar(text: string, rect: DOMRect, firstRect: DOMRect) {
   });
 
   toolbarEl.appendChild(grip);
+
+  // 品牌 logo（icons 已列入 web_accessible_resources）；加载失败直接移除不留破图
+  const logo = document.createElement('img');
+  logo.className = 'pl-toolbar-logo';
+  logo.src = chrome.runtime.getURL('icons/icon-16.png');
+  logo.alt = '拾知';
+  logo.addEventListener('error', () => logo.remove());
+  toolbarEl.appendChild(logo);
+
+  // 品牌区与功能区之间的分隔线（功能按钮之间不再用竖线）
+  toolbarEl.appendChild(el('div', 'pl-toolbar-separator'));
   toolbarEl.appendChild(summarizeBtn);
-  toolbarEl.appendChild(el('div', 'pl-toolbar-divider'));
   toolbarEl.appendChild(translateBtn);
   shadow.appendChild(toolbarEl);
 

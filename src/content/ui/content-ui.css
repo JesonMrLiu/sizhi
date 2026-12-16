@@ -95,7 +95,7 @@
   border: 1px solid #e5e7eb;
   border-radius: 8px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-  padding: 3px;
+  padding: 4px;
   z-index: 2147483647;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   font-size: 12px;
@@ -119,11 +119,19 @@
   width: 12px;
   height: 18px;
 }
+.pl-toolbar-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  margin: 0 4px 0 1px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
 .pl-toolbar-btn {
   display: flex;
   align-items: center;
   gap: 4px;
-  padding: 5px 10px;
+  padding: 6px 11px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -141,10 +149,11 @@
   width: 13px;
   height: 13px;
 }
-.pl-toolbar-divider {
+.pl-toolbar-separator {
   width: 1px;
   height: 14px;
   background: #e5e7eb;
+  margin: 0 4px;
 }
 
 /* ========== 结果浮窗 ========== */
@@ -537,7 +546,7 @@
   .pl-menu-item svg {
     color: #a5b4fc;
   }
-  .pl-menu-divider, .pl-toolbar-divider {
+  .pl-menu-divider, .pl-toolbar-separator {
     background: #3f3f54;
   }
   .pl-popup-header {
